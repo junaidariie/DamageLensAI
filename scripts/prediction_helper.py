@@ -24,7 +24,7 @@ class Car_Classifier_Resnet(nn.Module):
         super().__init__()
         logger.info("Initializing ResNet18 PyTorch architecture for Grad-CAM...")
 
-        self.model = models.resnet18(weights="DEFAULT")
+        self.model = models.resnet18(weights=None)
 
         for param in self.model.parameters():
             param.requires_grad = False

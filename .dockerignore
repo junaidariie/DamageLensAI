@@ -1,22 +1,14 @@
-.git
-.github
-__pycache__
-*.pyc
+# The backend image only needs app.py, requirements.txt, and scripts/.
+*
+!app.py
+!requirements.txt
+!scripts/
+!scripts/**
 
-venv
-myvenv
-.env
-
-node_modules
-build
-dist
-
-notebooks
-test
-test_images
-data
-val
-
-*.ipynb
-
-.DS_Store
+# Do not include local secrets, generated caches, or Python bytecode.
+scripts/.env
+scripts/.env.*
+scripts/**/.env
+scripts/**/.env.*
+scripts/**/__pycache__/
+scripts/**/*.py[cod]

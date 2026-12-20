@@ -1,25 +1,25 @@
 FROM python:3.10-slim
 
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
 
 WORKDIR /app
 
-# --- SYSTEM DEPENDENCIES (CRITICAL FOR OPENCV / YOLO) ---
-RUN apt-get update && apt-get install -y \
-    build-essential \
-    gcc \
+# OpenCV needs these shared libraries at runtime.
+RUN apt-get update && apt-get install -y --no-install-recommends \
     libgl1 \
     libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
-# --- PYTHON DEPENDENCIES ---
 COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip \
-    && pip install --no-cache-dir -r requirements.txt
+RUN python -m pip install --upgrade pip \
+    && python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision \
+    && python -m pip install -r requirements.txt
 
-# --- APP CODE ---
-COPY . .
+COPY app.py .
+COPY scripts/ ./scripts/
 
 EXPOSE 7860
 

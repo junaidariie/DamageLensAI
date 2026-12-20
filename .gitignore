@@ -12,3 +12,7 @@ checkpoints/*.pth
 node_modules
 val/
 test_images/
+model_cache/
+.env
+.env.*
+!.env.example

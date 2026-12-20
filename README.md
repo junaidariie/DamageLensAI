@@ -67,7 +67,7 @@ Additionally, it uses **YOLO object detection** to localize damage regions with 
 | **Responsive Web UI** | Modern, interactive web interface with real-time feedback |
 | **Static File Serving** | Efficient caching and delivery of results |
 | **CI/CD Pipeline** | Automated testing via GitHub Actions on every push/PR |
-| **HuggingFace Integration** | Models auto-downloaded from HF Hub on first startup |
+| **AWS S3 Model Storage** | Model checkpoints are downloaded from S3 at startup |
 
 ---
 
@@ -256,23 +256,25 @@ if first_tensor.dtype == torch.float16:
 ```
 
 ### Model Loading (scripts/load_models.py)
-Four models are downloaded from Hugging Face and initialized at startup. Three are served via ONNX Runtime for fast inference; the PyTorch ResNet `.pt` checkpoint is loaded exclusively for Grad-CAM.
+Four model files are downloaded from S3 and initialized at startup. Three are served via ONNX Runtime for inference; the PyTorch ResNet `.pt` checkpoint is loaded exclusively for Grad-CAM. The files are cached under `MODEL_CACHE_DIR` (default: `model_cache/`).
 
 ```
 Startup  (initialize_models)
   │
-  ├─ resnet_onnx  → junaid17/car-damage-classifier  / car-damage-classifier.onnx
+  ├─ resnet_onnx  → models/car-damage-classifier.onnx
   │                  └─> ort.InferenceSession  (ResNet predictions)
   │
-  ├─ fusion_onnx  → junaid17/best_fusion_model_fp16 / fusion_model.onnx
+  ├─ fusion_onnx  → models/fusion_model.onnx
   │                  └─> ort.InferenceSession  (Fusion predictions)
   │
-  ├─ yolo_onnx    → junaid17/Yolo_Model             / damage_detector.onnx
+  ├─ yolo_onnx    → models/damage_detector.onnx
   │                  └─> YOLO(onnx_path, task="detect")  (YOLO detection)
   │
-  └─ resnet_pt    → junaid17/car-damage-classifier  / car-damage-classifier.pt
+  └─ resnet_pt    → models/car-damage-classifier.pt
                      └─> ResnetCarDamagePredictor(.pt)  ← Grad-CAM ONLY
 ```
+
+Set `S3_BUCKET_NAME` and `AWS_DEFAULT_REGION` for the deployment. On EC2, grant the instance an IAM role with read access to these objects; do not bake AWS credentials into the image.
 
 ### Fusion Model (High Accuracy — 84%)
 ```
@@ -479,7 +481,7 @@ DamageLens uses **GitHub Actions** for continuous integration. Every push or pul
 
 ## 🚀 Setup & Installation
 ### Prerequisites
-- Python 3.11+
+- Python 3.10+
 - CUDA 11.8+ (for GPU acceleration, optional but recommended)
 - 8GB+ RAM (16GB recommended for Fusion model)
 
@@ -493,22 +495,25 @@ cd DamageLens
 python -m venv myvenv
 source myvenv/bin/activate  # On Windows: myvenv\Scripts\activate
 
-# Install dependencies
-pip install -r requirements.txt
+# Install CPU-only PyTorch, then the full development/training dependencies
+python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+python -m pip install -r requirements-dev.txt
 
 # Create required directories
 mkdir -p static/uploads static/results checkpoints assets
 ```
 
 ### Download Pre-trained Models
-All models are automatically downloaded from Hugging Face on first startup via `scripts/load_models.py`. Three ONNX models are used for inference; the PyTorch `.pt` checkpoint is used exclusively for Grad-CAM:
+The backend downloads these files from the configured S3 bucket on startup via `scripts/load_models.py`. Three ONNX models are used for inference; the PyTorch `.pt` checkpoint is used exclusively for Grad-CAM:
 
-| Key | File | Repo | Purpose |
-|-----|------|------|---------|
-| `resnet_onnx` | `car-damage-classifier.onnx` | `junaid17/car-damage-classifier` | ResNet predictions |
-| `fusion_onnx` | `fusion_model.onnx` | `junaid17/best_fusion_model_fp16` | Fusion predictions |
-| `yolo_onnx` | `damage_detector.onnx` | `junaid17/Yolo_Model` | YOLO detection |
-| `resnet_pt` | `car-damage-classifier.pt` | `junaid17/car-damage-classifier` | Grad-CAM only (PyTorch) |
+| Key | S3 object key | Purpose |
+|-----|--------------|---------|
+| `resnet_onnx` | `models/car-damage-classifier.onnx` | ResNet predictions |
+| `fusion_onnx` | `models/fusion_model.onnx` | Fusion predictions |
+| `yolo_onnx` | `models/damage_detector.onnx` | YOLO detection |
+| `resnet_pt` | `models/car-damage-classifier.pt` | Grad-CAM only (PyTorch) |
+
+`requirements.txt` contains the API runtime dependencies. The Docker image installs CPU-only PyTorch wheels and copies only `app.py` and `scripts/`; training, conversion, notebook, frontend, dataset, and local model-cache files are excluded. Use `requirements-dev.txt` for tests, training, and conversion workflows.
 
 ---
 
@@ -698,7 +703,7 @@ DamageLens/
 ├── scripts/
 │   ├── prediction_helper.py            # ResNet + Fusion model classes & inference
 │   ├── gradcam.py                      # Grad-CAM (ResNet + Fusion, CPU-optimized)
-│   ├── load_models.py                  # HF Hub download + model initialization
+│   ├── load_models.py                  # S3 download + model initialization
 │   └── yolo_predict.py                 # YOLO inference + bbox drawing
 │
 ├── src/
@@ -767,7 +772,7 @@ DamageLens/
 |--------|-------|------|
 | ResNet Inference | - | Fast, lower accuracy |
 | Fusion Inference | - | Accurate, computationally heavy |
-| Cold Startup | 4-5 min | HF Hub download + model warmup |
+| Cold Startup | 4-5 min | S3 model download + model warmup |
 | ResNet Accuracy | 77% | Lightweight trade-off |
 | Fusion Accuracy | 84% | Best accuracy |
 
