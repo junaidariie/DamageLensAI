@@ -17,9 +17,9 @@
 ---
 **APP LINK** : [APP](https://damage-lens-ai.vercel.app/)
 
-**HF REPO** : https://huggingface.co/spaces/junaid17/DamageLensAI/tree/main
+**BACKEND API** : [AWS EC2 API](http://13.233.163.83:8000/docs)
 
-**📓 NOTEBOOKS** : GitHub cannot render Jupyter Notebooks — view them directly on the HF repo: [Notebooks on HuggingFace](https://huggingface.co/spaces/junaid17/DamageLensAI/tree/main/Notebooks)
+**NOTEBOOKS** : Jupyter notebooks and conversion/evaluation scripts are available in the [Models_Conversion](Models_Conversion/) and [Notebooks](Notebooks/) directories.
 
 **🎬 APP DEMO** : [YouTube Demo Video](https://youtube.com/shorts/o5OjNgJ1Bjo?si=Ky3Il0TNWgX9av5X)  
 
@@ -68,6 +68,7 @@ Additionally, it uses **YOLO object detection** to localize damage regions with 
 | **Static File Serving** | Efficient caching and delivery of results |
 | **CI/CD Pipeline** | Automated testing via GitHub Actions on every push/PR |
 | **AWS S3 Model Storage** | Model checkpoints are downloaded from S3 at startup |
+| **AWS EC2 Deployment** | The FastAPI backend is deployed on an EC2 instance |
 
 ---
 
@@ -427,13 +428,13 @@ Raw Images (data/dataset/)
 
 ### ONNX Conversion & Export (Models_Conversion/)
 ```
-PyTorch Checkpoints (HuggingFace Hub)
+PyTorch Checkpoints
     │
     ├─ model_onnx_conversion.ipynb
-    │     ├─ Load PyTorch model from HF Hub
+    │     ├─ Load PyTorch models
     │     ├─ Export to ONNX (opset 17/18)
     │     ├─ Compress weights to FP16
-    │     ├─ Upload ONNX back to HF Hub
+    │     ├─ Upload ONNX artifacts to AWS S3
     │     └─ Benchmark: PyTorch vs ONNX on 60 test images
     │
     ├─ base_vs_onnx_model_evaluation.ipynb
@@ -443,10 +444,11 @@ PyTorch Checkpoints (HuggingFace Hub)
     ├─ base_model_resnet.py    → ResNet loader helper
     └─ base_model_yolo.py      → YOLO loader helper
 
-Uploaded ONNX models:
-    junaid17/best_fusion_model_fp16  → fusion_model.onnx        (142 MB)
-    junaid17/car-damage-classifier   → car-damage-classifier.onnx (22.6 MB)
-    junaid17/Yolo_Model              → damage_detector.onnx      (48.5 MB)
+AWS S3 model objects:
+    models/fusion_model.onnx             → Fusion FP16 ONNX model
+    models/car-damage-classifier.onnx    → ResNet FP16 ONNX model
+    models/damage_detector.onnx         → YOLO ONNX model
+    models/car-damage-classifier.pt     → ResNet PyTorch checkpoint for Grad-CAM
 ```
 
 ---

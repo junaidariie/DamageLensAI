@@ -12,8 +12,9 @@ npm start
 
 App opens at http://localhost:3000
 
-Make sure the FastAPI backend is running first:
-```bash
-# from DamageLensAI root
-uvicorn app:app --reload --host 127.0.0.1 --port 8000
-```
+The frontend is configured to call the FastAPI backend deployed on AWS EC2:
+`http://13.233.163.83:8000`
+
+API documentation: `http://13.233.163.83:8000/docs`
+
+The backend loads its ONNX and PyTorch model files from an AWS S3 bucket at startup.
