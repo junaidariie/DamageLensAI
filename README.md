@@ -18,7 +18,7 @@
 
 **NOTEBOOKS** : Jupyter notebooks and conversion/evaluation scripts are available in the [Models_Conversion](Models_Conversion/) and [Notebooks](Notebooks/) directories.
 
-**🎬 APP DEMO** : [YouTube Demo Video]((https://youtu.be/TPzsFgFptsw))  
+**🎬 APP DEMO** : [YouTube Demo Video](https://youtu.be/TPzsFgFptsw) 
 
 ---
 
