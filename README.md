@@ -15,13 +15,10 @@
 > **Cold Startup Time**: The API may take **4-5 minutes** on the first request to warm up the models. Subsequent predictions will be significantly faster.
 
 ---
-**APP LINK** : [APP](https://damage-lens-ai.vercel.app/)
-
-**BACKEND API** : [AWS EC2 API](http://13.233.163.83:8000/docs)
 
 **NOTEBOOKS** : Jupyter notebooks and conversion/evaluation scripts are available in the [Models_Conversion](Models_Conversion/) and [Notebooks](Notebooks/) directories.
 
-**🎬 APP DEMO** : [YouTube Demo Video](https://youtube.com/shorts/o5OjNgJ1Bjo?si=Ky3Il0TNWgX9av5X)  
+**🎬 APP DEMO** : [YouTube Demo Video]((https://youtu.be/TPzsFgFptsw))  
 
 ---
 
